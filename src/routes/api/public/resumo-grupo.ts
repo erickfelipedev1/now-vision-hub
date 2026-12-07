@@ -336,7 +336,9 @@ async function buscarNLG() {
   };
 }
 
-/* 4S: só o bloco "Resumo", itens "Faturado no ano" e "Meta do ano". */
+/* 4S: só o bloco "Resumo", itens "Faturado no ano" e a meta anual.
+   A meta anual já veio como "Meta do ano" e hoje aparece como "Super meta"
+   (Faturado no ano + Falta atingir), então aceita qualquer um dos dois. */
 async function buscar4S() {
   const r = await fetch(URL_4S);
   if (!r.ok) throw new Error(`4S respondeu ${r.status}`);
@@ -345,7 +347,9 @@ async function buscar4S() {
     Array.isArray(j) ? j : (j.rows ?? j.itens ?? j.dados ?? j.data ?? []);
   const resumo = itens.filter((i) => i.bloco === "Resumo");
   const faturado = resumo.find((i) => i.nome === "Faturado no ano");
-  const meta = resumo.find((i) => i.nome === "Meta do ano");
+  const meta =
+    resumo.find((i) => i.nome === "Meta do ano") ??
+    resumo.find((i) => i.nome === "Super meta");
   if (!faturado || !meta) {
     throw new Error(
       "Itens 'Faturado no ano'/'Meta do ano' não encontrados no bloco Resumo",
